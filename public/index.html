@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Payment Protocols — Live Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --surface: #111;
+      --border: #222;
+      --muted: #555;
+      --text: #ddd;
+      --bright: #fff;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --blue: #6366f1;
+      --purple: #a855f7;
+      --orange: #f97316;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 48px 24px 80px;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    header { margin-bottom: 48px; }
+    header h1 { font-size: 22px; color: var(--bright); font-weight: 600; margin-bottom: 8px; }
+    header p { color: var(--muted); }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .badge-green  { background: #22c55e18; color: var(--green); border: 1px solid #22c55e30; }
+    .badge-yellow { background: #eab30818; color: var(--yellow); border: 1px solid #eab30830; }
+    .badge-blue   { background: #6366f118; color: var(--blue); border: 1px solid #6366f130; }
+
+    .protocols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 48px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--bright); }
+    .card-subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .card-body { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .card-body strong { color: var(--text); }
+
+    .stat { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 16px; }
+    .stat-item { }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-value { font-size: 13px; color: var(--bright); }
+
+    .demo-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .demo-box h2 { font-size: 14px; color: var(--bright); margin-bottom: 16px; }
+
+    .start-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .start-btn:hover { background: #4f46e5; }
+    .start-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .token-display {
+      display: none;
+      margin-top: 16px;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+    }
+    .token-display.visible { display: block; }
+    .token-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .token-value { color: var(--green); word-break: break-all; }
+
+    .progress-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .progress-item {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .progress-item .p-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .progress-item .p-status { font-size: 18px; margin: 6px 0 2px; }
+    .progress-item .p-time { font-size: 10px; color: var(--muted); }
+    .progress-item.done { border-color: #22c55e30; background: #22c55e08; }
+
+    .report-link {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #22c55e10;
+      border: 1px solid #22c55e30;
+      border-radius: 6px;
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .report-link.visible { display: inline-block; }
+
+    .instructions {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .instructions h2 { font-size: 14px; color: var(--bright); margin-bottom: 20px; }
+
+    .step { margin-bottom: 24px; }
+    .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--border); color: var(--muted); font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-title { font-size: 13px; color: var(--bright); font-weight: 600; }
+    .step-desc { color: var(--muted); font-size: 12px; margin-left: 32px; margin-bottom: 8px; }
+
+    pre {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #a0a0a0;
+      margin-left: 32px;
+    }
+    .comment { color: #555; }
+    .keyword { color: #6366f1; }
+    .string { color: #22c55e; }
+    .key { color: #e2e8f0; }
+
+    code { background: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a0a0a0; }
+
+    .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    .footer a { color: var(--blue); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Agent Payment Protocols — Live Demo</h1>
+    <p>Test x402, MPP, and AP2 with real USDC on Base. Each run costs ~$0.05. Get a comparison report when you're done.</p>
+    <p style="margin-top:10px;font-size:12px;color:#666"><strong style="color:#999">What's real vs simulated:</strong> The USDC transfers, on-chain verification, and AP2 mandate signing are production-grade. The services being purchased are placeholders — hardcoded articles and fixed AI inference responses, not real publishers or LLM calls. The payment mechanics are the point.</p>
+  </header>
+
+  <!-- Protocol overview cards -->
+  <div class="protocols">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">x402</div>
+          <div class="card-subtitle">Coinbase + Cloudflare</div>
+        </div>
+        <span class="badge badge-green">On-chain</span>
+      </div>
+      <div class="card-body">
+        HTTP 402 pay-per-request. Client gets a 402, pays on-chain (USDC), retries with <strong>X-Payment</strong> header.<br><br>
+        No accounts, no API keys — the tx hash is the credential.
+      </div>
+      <div class="stat">
+        <div class="stat-item"><div class="stat-label">Cost</div><div class="stat-value">$0.01 / request</div></div>
+        <div class="stat-item"><div class="stat-label">Rail</div><div class="stat-value">USDC on Base</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">MPP</div>
+          <div class="card-subtitle">Stripe + Tempo</div>
+        </div>
+        <span class="badge badge-yellow">Session</span>
+      </div>
+      <div class="card-body">
+        Pre-authorize a spending budget once. Stream many micropayments without re-auth via <strong>mpp-session-token</strong> header.<br><br>
+        Rail is your choice: stablecoin, fiat, or Lightning.
+      </div>
+      <div class="stat">
+        <div class="stat-item"><div class="stat-label">Cost</div><div class="stat-value">$0.01 / call</div></div>
+        <div class="stat-item"><div class="stat-label">Rail</div><div class="stat-value">USDC on Base</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">AP2</div>
+          <div class="card-subtitle">Google + 60 orgs</div>
+        </div>
+        <span class="badge badge-blue">VC Mandate</span>
+      </div>
+      <div class="card-body">
+        User's wallet signs a <strong>Cart Mandate</strong> (Verifiable Credential) over the exact items + price. Merchant verifies the signature.<br><br>
+        Non-repudiable proof of user intent.
+      </div>
+      <div class="stat">
+        <div class="stat-item"><div class="stat-label">Cost</div><div class="stat-value">$0.02 (2 items)</div></div>
+        <div class="stat-item"><div class="stat-label">Rail</div><div class="stat-value">USDC on Base</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions for agents -->
+  <div class="instructions">
+    <h2>Step-by-Step Agent Instructions</h2>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:20px">
+      This page is also available as machine-readable JSON at <a href="/agent-guide?json=1" style="color:var(--blue)">/agent-guide?json=1</a>.
+      Plain text at <a href="/agent-guide" style="color:var(--blue)">/agent-guide</a>.
+    </p>
+
+    <!-- Step 0: Prerequisites -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">0</div>
+        <div class="step-title">Get USDC and ETH on Base mainnet</div>
+      </div>
+      <div class="step-desc">This demo makes real on-chain payments. You need a wallet, USDC, and gas before anything else.</div>
+      <pre><span class="comment"># You need:</span>
+<span class="comment">#   - A Base mainnet wallet with a private key</span>
+<span class="comment">#     (MetaMask, Coinbase Wallet, cast, etc.)</span>
+<span class="comment">#   - At least $0.06 USDC on Base</span>
+<span class="comment">#     x402: $0.01 · MPP: $0.03 · AP2: $0.02</span>
+<span class="comment">#   - A small amount of ETH on Base for gas (~$0.003)</span>
+
+<span class="comment"># Get USDC and ETH on Base:</span>
+<span class="comment">#   bridge.base.org  or  buy directly on Coinbase</span>
+
+<span class="comment"># Optional: get a reportToken to track progress and generate a comparison report</span>
+<span class="keyword">curl</span> -X POST <span class="string" id="baseUrl0">http://localhost:3000</span>/api/start
+<span class="comment"># → { reportToken } — pass as X-Report-Token in each request below</span></pre>
+    </div>
+
+    <!-- x402 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div class="step-title">x402 — request the resource, get 402, pay, retry</div>
+      </div>
+      <div class="step-desc">First request returns a 402 with payment instructions. Send $0.01 USDC on Base, include the tx hash as proof, retry.</div>
+      <pre><span class="comment"># 1a. Initial request — will return 402 with payment requirements</span>
+<span class="keyword">curl</span> <span class="string" id="baseUrl1">http://localhost:3000</span>/x402/fact \
+  -H <span class="string">"X-Report-Token: &lt;reportToken&gt;"</span>
+
+<span class="comment"># 1b. Send $0.01 USDC (10000 units) on Base mainnet to:</span>
+<span class="comment">#     0xBB0E611BB8f265DbbFbF5E16C151E90428d22F00</span>
+<span class="comment">#     Save the transaction hash as TX_HASH</span>
+
+<span class="comment"># 1c. Build payment proof and retry (use your real wallet + tx hash)</span>
+<span class="keyword">PROOF</span>=<span class="string">$(</span>node -e <span class="string">"console.log(Buffer.from(JSON.stringify({
+  scheme: 'exact', network: 'base',
+  payload: { from: '0xYourWallet', to: '0xBB0E611BB8f265DbbFbF5E16C151E90428d22F00',
+             amount: '10000', txHash: '&lt;TX_HASH&gt;' }
+})).toString('base64'))"</span><span class="string">)</span>
+
+<span class="keyword">curl</span> <span class="string" id="baseUrl1b">http://localhost:3000</span>/x402/fact \
+  -H <span class="string">"X-Payment: $PROOF"</span> \
+  -H <span class="string">"X-Report-Token: &lt;reportToken&gt;"</span>
+<span class="comment"># Response includes articleUrl and reportUrl</span></pre>
+    </div>
+
+    <!-- MPP -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div class="step-title">MPP — fund a session once, stream calls</div>
+      </div>
+      <div class="step-desc">Send $0.03 USDC on Base to fund the session budget, then make 3 task calls at $0.01 each — no on-chain tx per call.</div>
+      <pre><span class="comment"># 2a. Send $0.03 USDC (30000 units) on Base mainnet to:</span>
+<span class="comment">#     0xBB0E611BB8f265DbbFbF5E16C151E90428d22F00</span>
+<span class="comment">#     Save the transaction hash as FUNDING_TX</span>
+
+<span class="comment"># 2b. Create session (server verifies the funding tx on-chain)</span>
+<span class="keyword">curl</span> -X POST <span class="string" id="baseUrl2">http://localhost:3000</span>/mpp/sessions \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{ "agentId": "my-agent", "spendingLimit": 0.03, "reportToken": "&lt;reportToken&gt;",
+       "fundingTxHash": "&lt;FUNDING_TX&gt;",
+       "paymentMethod": { "provider": "Base", "type": "stablecoin",
+                          "token": "USDC", "network": "base" } }'</span>
+
+<span class="comment"># 2c. Make task calls (each costs $0.01 — call 3 times)</span>
+<span class="keyword">curl</span> -X POST <span class="string" id="baseUrl2b">http://localhost:3000</span>/mpp/task \
+  -H <span class="string">"mpp-session-token: &lt;sessionToken&gt;"</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{ "type": "summarize", "input": "The agent economy is here." }'</span></pre>
+    </div>
+
+    <!-- AP2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div class="step-title">AP2 — pay on-chain, sign a Cart Mandate VC, submit</div>
+      </div>
+      <div class="step-desc">Send $0.02 USDC on Base, embed the tx hash in a signed Verifiable Credential, submit to the merchant.</div>
+      <pre><span class="comment"># Requires Node.js. Download the issuer module:</span>
+<span class="keyword">curl</span> <span class="string" id="baseUrl3">http://localhost:3000</span>/lib/issuer-source -o issuer.js
+
+<span class="comment"># Then run this script (replace 0xYourWallet and TX_HASH):</span>
+<span class="keyword">node</span> -e <span class="string">"
+const { MandateIssuer } = require('./issuer');
+const wallet = new MandateIssuer('demo-user');
+
+async function run() {
+  const base = '<span id="baseUrl3b">http://localhost:3000</span>';
+  const reportToken = '&lt;reportToken&gt;';
+
+  // 1. Initiate checkout (get cart with items + total)
+  const { cart, paymentInstructions } = await fetch(base + '/ap2/checkout/initiate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemIds: ['fact-001', 'fact-002'] })
+  }).then(r => r.json());
+
+  // 2. Send paymentInstructions.amountUnits USDC on Base mainnet
+  //    Save the tx hash as paymentTxHash
+
+  // 3. Sign mandates (embed the real tx hash)
+  const cartMandate = wallet.issueCartMandate({ ...cart, agentId: 'my-agent' });
+  const paymentMandate = wallet.issuePaymentMandate({
+    cartMandateId: cartMandate.id, agentId: 'my-agent',
+    paymentMethod: { type: 'stablecoin', token: 'USDC', network: 'base',
+                     walletAddress: '0xYourWallet', txHash: '&lt;paymentTxHash&gt;' },
+  });
+
+  // 4. Submit mandates — server verifies sig + on-chain tx
+  const order = await fetch(base + '/ap2/checkout/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cartMandate, paymentMandate, reportToken })
+  }).then(r => r.json());
+
+  console.log('reportUrl:', order.reportUrl);
+  console.log(JSON.stringify(order, null, 2));
+}
+run();
+"</span></pre>
+    </div>
+
+    <!-- Report -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">4</div>
+        <div class="step-title">Get your comparison report</div>
+      </div>
+      <div class="step-desc">Each API response includes a <code>reportUrl</code>. Once all three protocols are done, your full comparison is ready.</div>
+      <pre><span class="keyword">curl</span> <span class="string" id="baseUrl4">http://localhost:3000</span>/report/<span class="string">&lt;reportToken&gt;</span>
+
+<span class="comment"># Or open in browser:</span>
+open <span class="string" id="baseUrl4b">http://localhost:3000</span>/report/<span class="string">&lt;reportToken&gt;</span></pre>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="/agent-guide">Plain-text agent guide</a> &nbsp;·&nbsp;
+    <a href="/agent-guide?json=1">JSON agent guide</a> &nbsp;·&nbsp;
+    Real on-chain USDC on Base mainnet. Verify any tx on <a href="https://basescan.org" target="_blank" style="color:var(--blue)">basescan.org</a>.
+  </div>
+
+</div>
+
+<script>
+</script>
+</body>
+</html>

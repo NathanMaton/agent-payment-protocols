@@ -1,0 +1,21 @@
+{
+  "name": "payments-prototype",
+  "version": "1.0.0",
+  "description": "Side-by-side comparison of x402, MPP, and AP2 agent payment protocols",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node run-demo.js",
+    "x402:server": "node x402/server.js",
+    "x402:client": "node x402/client.js",
+    "mpp:server": "node mpp/server.js",
+    "mpp:client": "node mpp/client.js",
+    "ap2:server": "node ap2/server.js",
+    "ap2:client": "node ap2/client.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^4.18.2",
+    "viem": "^2.47.6"
+  }
+}
