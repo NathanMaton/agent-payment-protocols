@@ -2,7 +2,7 @@
 
 Side-by-side demos of the three leading AI agent payment protocols using **real USDC on Base mainnet**.
 
-Live demo: *(deploy URL here)*
+Live demo: https://agent-payment-protocols-demo.onrender.com
 
 ## The Three Protocols
 
